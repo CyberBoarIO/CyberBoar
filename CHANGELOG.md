@@ -5,6 +5,15 @@ and enforcement. Stable releases follow [Semantic Versioning](https://semver.org
 starting with `v1.0.0`. The v1 compatibility contract covers the policy format, CLI,
 protocol, audit schema and public Go packages under `pkg/`.
 
+## [Unreleased]
+
+### Changed
+
+- The shell parser is updated to mvdan.cc/sh 3.15.0. A variable set in front of a
+  declaration builtin (`BASH_ENV=… export BASH_ENV`, also `readonly`, `declare`,
+  `local`) is checked like one set by its arguments, since bash may keep it for
+  later commands.
+
 ## [v1.0.0] - 2026-11-01
 
 CyberBoar 1.0, the first stable release. The v1 compatibility contract starts here:

@@ -235,7 +235,9 @@ func (a *analyzer) script(src string, depth int, start dir) ([]int, error) {
 		a.files = append(a.files, a.redirectRefs(st, d)...)
 		switch c := st.Cmd.(type) {
 		case *syntax.DeclClause: // export NAME=VALUE, declare, local, …
-			err = a.bareAssignments(c.Args, depth, d)
+			// A prefix (BASH_ENV=x export BASH_ENV) is checked like the
+			// arguments: it can outlive the builtin and reach later commands
+			err = a.bareAssignments(slices.Concat(c.Assigns, c.Args), depth, d)
 			return err == nil
 		case *syntax.CallExpr:
 			if len(c.Args) == 0 { // NAME=VALUE on its own
