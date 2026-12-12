@@ -67,6 +67,16 @@ type host struct {
 	getenv func(string) string
 	goos   string           // a runtime.GOOS value
 	now    func() time.Time // the clock signatures' expiries are checked against
+	// pace, if set, is how long pull really waits for an interval; tests shorten it
+	pace func(time.Duration) time.Duration
+}
+
+// interval is how long a sync loop waits for d.
+func (h host) interval(d time.Duration) time.Duration {
+	if h.pace == nil {
+		return d
+	}
+	return h.pace(d)
 }
 
 func main() {
