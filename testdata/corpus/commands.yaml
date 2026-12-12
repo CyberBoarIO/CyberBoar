@@ -69,12 +69,11 @@ policies:
 cases:
   # --- Basic matching ------------------------------------------------------------
   - {name: unmatched command is allowed, policy: infra, action: {command: "ls -la"}, expect: {decision: allow, rule: posture.deny-listed}}
-  - {name: exact command is denied, policy: infra, action: {command: "terraform apply"}, expect: {decision: deny, rule: "commands.deny[0]"}}
+  - {name: exact command is denied and the reason discourages retries, policy: infra, action: {command: "terraform apply"}, expect: {decision: deny, rule: "commands.deny[0]", reasonContains: "do not"}}
   - {name: pattern matches an argv prefix, policy: infra, action: {command: "terraform apply -auto-approve"}, expect: {decision: deny, rule: "commands.deny[0]"}}
   - {name: other subcommand is allowed, policy: infra, action: {command: "terraform plan"}, expect: {decision: allow, rule: posture.deny-listed}}
   - {name: ask rule asks, policy: infra, action: {command: "git push origin main"}, expect: {decision: ask, rule: "commands.ask[0]"}}
   - {name: deny beats ask, policy: infra, action: {command: "git push --force origin"}, expect: {decision: deny, rule: "commands.deny[3]"}}
-  - {name: deny reason discourages retries, policy: infra, action: {command: "terraform apply"}, expect: {decision: deny, reasonContains: "do not"}}
   - {name: comment-only command runs nothing, policy: infra, action: {command: "# terraform apply"}, expect: {decision: allow, rule: builtin.noCommand}}
 
   # --- Quoting, escaping, paths, case ---------------------------------------------

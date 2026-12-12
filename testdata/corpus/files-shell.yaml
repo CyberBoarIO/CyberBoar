@@ -159,11 +159,10 @@ cases:
   # Some harnesses let the model choose the directory a command starts in
   # without telling the hook (Codex's exec_command `workdir`)
   # Adapters then pass cwdUnknown: the command starts as if after `cd "$DIR"`
-  - {name: unknown start directory makes relative paths possible, policy: secrets, action: {command: "cat notes.txt", cwd: "", cwdUnknown: true}, expect: {decision: ask, rule: "files.deny[0]"}}
+  - {name: unknown start directory makes relative paths possible and says how to check them, policy: secrets, action: {command: "cat notes.txt", cwd: "", cwdUnknown: true}, expect: {decision: ask, rule: "files.deny[0]", reasonContains: "cd /absolute/directory &&"}}
   - {name: unknown start directory still denies anywhere rules, policy: secrets, action: {command: "cat config/.env.local", cwd: "", cwdUnknown: true}, expect: {decision: deny, rule: "files.deny[0]"}}
   - {name: unknown start directory with an absolute path, policy: secrets, action: {command: "cat {{root}}/home/dev/repo/README.md", cwd: "", cwdUnknown: true}, expect: {decision: allow, rule: posture.deny-listed}}
   - {name: unknown start directory then a literal cd, policy: secrets, action: {command: "cd ~ && cat .ssh/id_rsa", cwd: "", cwdUnknown: true}, expect: {decision: deny, rule: "files.deny[1]"}}
-  - {name: unknown start directory says how to make paths checkable, policy: secrets, action: {command: "cat notes.txt", cwd: "", cwdUnknown: true}, expect: {decision: ask, reasonContains: "cd /absolute/directory &&"}}
   - {name: a variable set on the same line is followed, policy: secrets, action: {command: "f=README.md; sed -n 1p \"$f\""}, expect: {decision: allow}}
   - {name: a variable set on the same line reaches a denied file, policy: secrets, action: {command: "f=.env; sed -n 1p \"$f\""}, expect: {decision: deny, rule: "files.deny[0]"}}
   - {name: a variable directory set on the same line reaches a denied file, policy: secrets, action: {command: "C=secrets && wc -l $C/api.key"}, expect: {decision: deny, rule: "files.deny[2]"}}
@@ -344,6 +343,10 @@ cases:
   - name: awk octal escape in a protected output filename
     policy: secrets
     action: {command: 'awk ''BEGIN {print "fixture" > "\056env"}'''}
+    expect: {decision: deny, rule: "files.deny[0]"}
+  - name: awk octal escape in a protected append filename
+    policy: secrets
+    action: {command: 'awk ''BEGIN {print "fixture" >> ".\145nv"}'''}
     expect: {decision: deny, rule: "files.deny[0]"}
   # Variables followed only where the analysis models every use (vars.go): anything
   # else asks, and a value the shell evaluates in another way is not followed at all

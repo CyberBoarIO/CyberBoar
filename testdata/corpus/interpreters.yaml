@@ -78,6 +78,9 @@ cases:
   - {name: pwsh execution policy before inline code, policy: default, action: {command: "pwsh -ExecutionPolicy Bypass -Command Get-Process"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: pwsh output format before inline code, policy: default, action: {command: "pwsh -OutputFormat Text -Command Get-Process"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: pwsh abbreviated options before encoded code, policy: default, action: {command: "pwsh -nop -ep Bypass -enc ZQBjAGgAbwA="}, expect: {decision: deny, rule: commands.denyInterpreters}}
+  - {name: pwsh slash options before inline code, policy: default, action: {command: "pwsh /ExecutionPolicy Bypass /Command 'Get-Process'"}, expect: {decision: deny, rule: commands.denyInterpreters}}
+  - {name: pwsh options quoted with spaces, policy: default, action: {command: "pwsh ' -OutputFormat ' Text ' -Command ' 'Get-Process'"}, expect: {decision: deny, rule: commands.denyInterpreters}}
+  - {name: pwsh options with en and em dashes, policy: default, action: {command: "pwsh –ExecutionPolicy Bypass —Command 'Get-Process'"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: pwsh -EncodedCommand, policy: default, action: {command: "pwsh -EncodedCommand ZQBjAGgAbwA="}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: Windows PowerShell positional command, policy: default, action: {command: "powershell Get-Process"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: osascript -e, policy: default, action: {command: "osascript -e 'do shell script \"x\"'"}, expect: {decision: deny, rule: commands.denyInterpreters}}
