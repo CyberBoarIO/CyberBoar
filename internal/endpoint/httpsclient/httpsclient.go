@@ -45,7 +45,7 @@ func New(t TLS) (*http.Client, error) {
 	cfg := &tls.Config{MinVersion: tls.VersionTLS13}
 	switch {
 	case t.SkipVerify:
-		cfg.InsecureSkipVerify = true
+		cfg.InsecureSkipVerify = true //nolint:gosec // G402: only with --insecure-skip-verify, which warns
 	case t.CAFile != "":
 		pool, err := loadCAs(t.CAFile)
 		if err != nil {
