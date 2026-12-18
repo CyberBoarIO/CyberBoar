@@ -5,7 +5,11 @@ and enforcement. Stable releases follow [Semantic Versioning](https://semver.org
 starting with `v1.0.0`. The v1 compatibility contract covers the policy format, CLI,
 protocol, audit schema and public Go packages under `pkg/`.
 
-## [Unreleased]
+## [v1.0.1] - 2026-12-18
+
+First patch release for CyberBoar 1.0. It is built with Go 1.27.5, which fixes
+security issues in the standard library, and updates the shell parser. Policies and
+agent settings need no changes, and there is no need to re-run `apply`.
 
 ### Changed
 
@@ -13,6 +17,20 @@ protocol, audit schema and public Go packages under `pkg/`.
   declaration builtin (`BASH_ENV=… export BASH_ENV`, also `readonly`, `declare`,
   `local`) is checked like one set by its arguments, since bash may keep it for
   later commands.
+- A bracket expression that starts with `]` in a file pattern, such as `[]a]` or
+  `[!]]`, is now valid and matches as in bash. v1.0.0 rejected the policy as a
+  malformed glob.
+- golang.org/x/sys is updated to 0.51.0 and golang.org/x/text to 0.45.0.
+
+### Security
+
+- Go 1.27.5 fixes GO-2026-7049 (an HTTP/2 connection through an HTTPS proxy is
+  pooled under the target's address), GO-2026-7051 (CPU use in IDNA host name
+  processing), GO-2026-7038 (memory use in `encoding/json` errors) and
+  GO-2026-7052 (`httputil.ReverseProxy`, which CyberBoar doesn't use). GO-2026-7049
+  can affect `enroll`, `pull` and `ship` behind an HTTPS proxy.
+- v1.0.0 was built with Go 1.27.3, so scanners also report GO-2026-6859 against it,
+  an `http.MaxBytesReader` race in the HTTP server. CyberBoar runs no HTTP server.
 
 ## [v1.0.0] - 2026-11-01
 
