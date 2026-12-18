@@ -65,7 +65,7 @@ step "golangci-lint"
 # staticcheck, gosec, errcheck and a few more; the set and every exception are in .golangci.yml
 tools=$(mktemp -d)
 trap 'rm -rf "$tools"' EXIT
-GOBIN="$tools" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+GOBIN="$tools" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
 "$tools/golangci-lint" run ./...
 GOOS=windows "$tools/golangci-lint" run ./...
 GOOS=darwin "$tools/golangci-lint" run ./...
@@ -84,7 +84,7 @@ else
 fi
 
 step "govulncheck"
-go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
 step "latency budget"
 # Alone, so other packages' tests don't skew the timing (docs/latency.md).
