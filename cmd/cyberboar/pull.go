@@ -101,7 +101,7 @@ func runPull(h host, fs *flag.FlagSet, args []string, _ io.Reader, stdout, stder
 	var tick *time.Ticker
 	interval := *every
 	if interval > 0 {
-		tick = time.NewTicker(interval)
+		tick = time.NewTicker(h.interval(interval))
 	}
 	defer func() {
 		if tick != nil {
@@ -120,9 +120,9 @@ func runPull(h host, fs *flag.FlagSet, args []string, _ io.Reader, stdout, stder
 			return 0
 		}
 		if tick == nil {
-			tick = time.NewTicker(*every)
+			tick = time.NewTicker(h.interval(*every))
 		} else if *every != interval {
-			tick.Reset(*every)
+			tick.Reset(h.interval(*every))
 		}
 		interval = *every
 		select {

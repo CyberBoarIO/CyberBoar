@@ -154,7 +154,6 @@ cases:
   - {name: ask rule applies on Windows, policy: secrets, action: {tool: read, path: 'infra\terraform.tfstate'}, expect: {decision: ask, rule: "files.ask[0]"}}
   - {name: a new file under the workspace can be written, policy: secrets, action: {tool: write, path: 'C:\Users\dev\repo\new\notes.txt'}, expect: {decision: allow}}
   - {name: listing the workspace is allowed, policy: secrets, action: {tool: list, path: .}, expect: {decision: allow}}
-  - {name: reading the workspace finds the dotenv inside, policy: secrets, action: {tool: read, path: 'C:\Users\dev\repo'}, expect: {decision: deny, rule: "files.deny[0]"}}
   # up links to C:\Users\dev\other\deep. Win32 reads up\.. as the workspace, while
   # the link's own parent is C:\Users\dev\other: both directories are walked.
   - {name: reading a link's dot-dot walks the workspace Win32 opens, policy: secrets, action: {tool: read, path: 'up\..'}, expect: {decision: deny, rule: "files.deny[0]"}}

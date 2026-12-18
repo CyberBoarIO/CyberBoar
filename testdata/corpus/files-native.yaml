@@ -156,10 +156,10 @@ cases:
     policy: secrets
     action: {tool: read, path: README.md}
     expect: {decision: allow, rule: posture.deny-listed}
-  - name: dotenv is denied
+  - name: dotenv is denied and the reason discourages retries
     policy: secrets
     action: {tool: read, path: .env}
-    expect: {decision: deny, rule: "files.deny[0]"}
+    expect: {decision: deny, rule: "files.deny[0]", reasonContains: "do not"}
   - name: dotenv variant is denied
     policy: secrets
     action: {tool: read, path: .env.local}
@@ -184,10 +184,6 @@ cases:
     policy: secrets
     action: {tool: write, path: .env}
     expect: {decision: deny, rule: "files.deny[0]"}
-  - name: deny and reason discourage retries
-    policy: secrets
-    action: {tool: read, path: .env}
-    expect: {decision: deny, reasonContains: "do not"}
 
   # --- Traversal --------------------------------------------------------------
   - name: dot-dot traversal out of the workspace is denied

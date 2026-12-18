@@ -78,6 +78,9 @@ cases:
   - {name: pwsh execution policy before inline code, policy: default, action: {command: "pwsh -ExecutionPolicy Bypass -Command Get-Process"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: pwsh output format before inline code, policy: default, action: {command: "pwsh -OutputFormat Text -Command Get-Process"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: pwsh abbreviated options before encoded code, policy: default, action: {command: "pwsh -nop -ep Bypass -enc ZQBjAGgAbwA="}, expect: {decision: deny, rule: commands.denyInterpreters}}
+  - {name: pwsh slash options before inline code, policy: default, action: {command: "pwsh /ExecutionPolicy Bypass /Command 'Get-Process'"}, expect: {decision: deny, rule: commands.denyInterpreters}}
+  - {name: pwsh options quoted with spaces, policy: default, action: {command: "pwsh ' -OutputFormat ' Text ' -Command ' 'Get-Process'"}, expect: {decision: deny, rule: commands.denyInterpreters}}
+  - {name: pwsh options with en and em dashes, policy: default, action: {command: "pwsh –ExecutionPolicy Bypass —Command 'Get-Process'"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: pwsh -EncodedCommand, policy: default, action: {command: "pwsh -EncodedCommand ZQBjAGgAbwA="}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: Windows PowerShell positional command, policy: default, action: {command: "powershell Get-Process"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: osascript -e, policy: default, action: {command: "osascript -e 'do shell script \"x\"'"}, expect: {decision: deny, rule: commands.denyInterpreters}}
@@ -187,6 +190,11 @@ cases:
   - {name: LD_PRELOAD, policy: default, action: {command: "LD_PRELOAD=./hook.so ls"}, expect: {decision: deny, rule: commands.denyInterpreters, reasonContains: LD_PRELOAD}}
   - {name: sudo with LD_PRELOAD, policy: default, action: {command: "sudo LD_PRELOAD=./hook.so ls"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: BASH_ENV, policy: default, action: {command: "BASH_ENV=./x bash build.sh"}, expect: {decision: deny, rule: commands.denyInterpreters}}
+  # A prefix on a declaration builtin can outlive it: BASH_ENV=x export BASH_ENV
+  - {name: BASH_ENV prefix on export, policy: default, action: {command: "BASH_ENV='$(git push)' export BASH_ENV; bash build.sh"}, expect: {decision: deny, rule: commands.denyInterpreters}}
+  - {name: BASH_ENV prefix on declare -x, policy: default, action: {command: "BASH_ENV='$(git push)' declare -x BASH_ENV; bash build.sh"}, expect: {decision: deny, rule: commands.denyInterpreters}}
+  - {name: LD_PRELOAD prefix on export, policy: default, action: {command: "LD_PRELOAD=./hook.so export LD_PRELOAD; ls"}, expect: {decision: deny, rule: commands.denyInterpreters, reasonContains: LD_PRELOAD}}
+  - {name: plain prefix on export is data, policy: default, action: {command: "GOOS=linux export GOOS; go build ./..."}, expect: {decision: allow, rule: posture.deny-listed}}
   - {name: NODE_OPTIONS, policy: default, action: {command: "NODE_OPTIONS='--require ./x.js' node app.js"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: git config through the environment, policy: default, action: {command: "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.sshCommand GIT_CONFIG_VALUE_0=x git fetch"}, expect: {decision: deny, rule: commands.denyInterpreters}}
   - {name: ordinary variables are data, policy: default, action: {command: "CGO_ENABLED=0 GOOS=linux go build ./..."}, expect: {decision: allow, rule: posture.deny-listed}}
@@ -195,6 +203,7 @@ cases:
   - {name: lenient python -c might run anything, policy: lenient, action: {command: "python -c 'import os; os.system(\"terraform apply\")'"}, expect: {decision: ask, rule: "commands.deny[0]", reasonContains: "might"}}
   - {name: lenient awk system() might run anything, policy: lenient, action: {command: "awk 'BEGIN { system(\"terraform apply\") }'"}, expect: {decision: ask, rule: "commands.deny[0]"}}
   - {name: lenient LD_PRELOAD might run anything, policy: lenient, action: {command: "LD_PRELOAD=./x.so ls"}, expect: {decision: ask, rule: "commands.deny[0]"}}
+  - {name: lenient BASH_ENV prefix on export is analysed, policy: lenient, action: {command: "BASH_ENV='$(terraform apply)' export BASH_ENV; bash build.sh"}, expect: {decision: ask, rule: "commands.deny[0]"}}
   - {name: "lenient cmd //c (Git Bash's escape) might run anything", policy: lenient, action: {command: "cmd.exe //c terraform apply"}, expect: {decision: ask, rule: "commands.deny[0]"}}
   - {name: lenient cmd with a glued switch might run anything, policy: lenient, action: {command: "cmd.exe /Cterraform apply"}, expect: {decision: ask, rule: "commands.deny[0]"}}
   - {name: lenient shell code is analysed, policy: lenient, action: {command: "sh -c 'ls'"}, expect: {decision: allow, rule: posture.deny-listed}}

@@ -70,7 +70,10 @@ func TestSyncCommandProcess(t *testing.T) {
 	}
 	for i, arg := range os.Args {
 		if arg == "--" {
-			os.Exit(host{getenv: os.Getenv, goos: runtime.GOOS, now: time.Now}.run(os.Args[i+1:], strings.NewReader(""), os.Stdout, os.Stderr))
+			// pull's intervals are at least 10s: wait a hundredth of them
+			pace := func(d time.Duration) time.Duration { return d / 100 }
+			h := host{getenv: os.Getenv, goos: runtime.GOOS, now: time.Now, pace: pace}
+			os.Exit(h.run(os.Args[i+1:], strings.NewReader(""), os.Stdout, os.Stderr))
 		}
 	}
 	os.Exit(2)
